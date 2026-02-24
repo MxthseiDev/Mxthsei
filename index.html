@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mxthsei 👹</title>
+
+  <!-- FAVICON -->
+  <link rel="icon" type="image/png" sizes="32x32" href="img/logo.jpg">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/logo.jpg">
+  <link rel="apple-touch-icon" sizes="180x180" href="img/logo.jpg">
+
+  <style>
+    /* ===== TIPOGRAFÍA SAN FRANCISCO (SF) - Apple ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      background: #000;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    }
+
+    /* ===== DETECCIÓN: ocultar la vista no activa ===== */
+    .view-desktop { display: none; }
+    .view-mobile  { display: none; }
+    body.is-desktop .view-desktop { display: block; }
+    body.is-mobile  .view-mobile  { display: flex; }
+
+    /* ============================================
+       VERSIÓN PC / TABLET — MacBook Lock Screen
+       (Layout como referencia: fecha/hora arriba, usuario centrado)
+       ============================================ */
+    .mac-lock {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      /* ===== OPCIONAL: pon aquí la ruta de tu wallpaper 4K (montañas/niebla como la foto) ===== */
+background:
+  linear-gradient(180deg, rgba(180,200,220,0.15) 0%, rgba(180,200,220,0.15) 22%, transparent 35%),
+  linear-gradient(0deg, rgba(30,50,35,0.55) 0%, transparent 45%),
+  linear-gradient(12deg, rgba(60,85,55,0.45) 0%, transparent 55%),
+  url('img/apple-macbook-pro-stock-2021-apple-event-2021-dark-mode-3840x2160-6759.jpg');
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0 8vh;
+      transition: opacity 0.8s ease;
+      z-index: 10;
+    }
+    /* Zona superior: fecha y hora (como en la foto) */
+    .mac-lock .top-info {
+      padding-top: clamp(60px, 8vh, 100px);
+      text-align: center;
+    }
+    .mac-lock .date {
+      /* Tipografía EXACTA (stack Apple) para lockscreen macOS */
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+      font-size: clamp(0.95rem, 1.7vw, 1.15rem);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      color: rgba(255,255,255,0.86);
+      text-shadow: 0 1px 8px rgba(0,0,0,0.25);
+      margin-bottom: 0.25em;
+    }
+    .mac-lock .clock {
+      /* Tipografía EXACTA (stack Apple) para lockscreen macOS */
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+      font-size: clamp(5.2rem, 14.5vw, 8.6rem);
+      font-weight: 200;
+      letter-spacing: -0.075em;
+      line-height: 0.92;
+      color: rgba(255,255,255,0.92);
+      text-shadow: 0 2px 24px rgba(0,0,0,0.35);
+    }
+    /* Bloque central: avatar, nombre, contraseña */
+    .mac-lock .center-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: -4vh;
+    }
+    /* ===== PON AQUÍ LA RUTA DE TU IMAGEN DE PERFIL ===== */
+    .mac-lock .avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.4);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+      margin-bottom: 0.75rem;
+      background: #333;
+    }
+    .mac-lock .user-name {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-weight: 400;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 1rem;
+    }
+    .mac-lock .password-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 280px;
+    }
+    .mac-lock .password-input {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      width: 100%;
+      max-width: 260px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #fff;
+      text-align: center;
+      letter-spacing: 0.25em;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .mac-lock .password-input::placeholder { color: rgba(255,255,255,0.5); }
+    .mac-lock .password-input:focus {
+      outline: none;
+      border-color: rgba(255,255,255,0.6);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.1);
+    }
+    .mac-lock .password-hint {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      margin-top: 14px;
+      font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+      font-weight: 500;
+      color: rgba(255,255,255,0.9);
+      text-align: center;
+      width: 100%;
+    }
+    .mac-lock.unlocked { opacity: 0; pointer-events: none; }
+
+    /* ============================================
+       PANTALLA DE REDES (PC/TABLET) — Columna + avatar arriba
+       ============================================ */
+    .social-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(2rem, 6vh, 4rem) 1.5rem 2rem;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      overflow-y: auto;
+    }
+    .social-screen.visible {
+      display: flex;
+      opacity: 1;
+    }
+    /* Botón de apagado (PC) pequeño y discreto en la esquina superior derecha */
+    .social-screen .power-btn {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      outline: none;
+      transition: background 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+      opacity: 0.8;
+    }
+    .social-screen .power-btn:hover {
+      background: rgba(255,255,255,0.08);
+      transform: scale(1.02);
+      opacity: 1;
+    }
+    .social-screen .power-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+    }
+    /* ===== PON AQUÍ LA RUTA DE TU IMAGEN PARA LA PÁGINA DE REDES ===== */
+    .social-screen .social-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 1.5rem;
+      background: #222;
+    }
+    .social-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 320px;
+    }
+    .social-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      text-decoration: none;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 500;
+      transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    }
+    .social-row:hover {
+      background: rgba(255,255,255,0.1);
+      transform: scale(1.02);
+    }
+    .social-row svg { width: 28px; height: 28px; flex-shrink: 0; }
+    .social-row.instagram:hover { box-shadow: 0 0 30px rgba(225,48,108,0.4); }
+    .social-row.discord:hover { box-shadow: 0 0 30px rgba(88,101,242,0.5); }
+    .social-row.youtube:hover { box-shadow: 0 0 30px rgba(255,0,0,0.5); }
+    .social-row.tiktok:hover { box-shadow: 0 0 30px rgba(0,242,234,0.35); }
+    .social-row.spotify:hover { box-shadow: 0 0 30px rgba(30,215,96,0.5); }
+    .social-row.instagram svg { fill: url(#ig-gradient); }
+    .social-row.discord svg { fill: #5865F2; }
+    .social-row.youtube svg { fill: #FF0000; }
+    .social-row.tiktok svg { fill: #00F2EA; }
+    .social-row.spotify svg { fill: #1DB954; }
+
+    /* ============================================
+       VERSIÓN CELULAR — iPhone Lock Screen (sin slide)
+       ============================================ */
+    .iphone-lock {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 18vh;
+      z-index: 10;
+      overflow: hidden;
+    }
+    /* ===== PON AQUÍ LA RUTA DE LA IMAGEN DE MYKE TOWERS ===== */
+    .iphone-lock::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('img/myke.jpg') center/cover no-repeat;
+      z-index: -2;
+    }
+    .iphone-lock::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.2);
+      z-index: -1;
+    }
+    .iphone-lock .clock-ios {
+      /* Tipografía EXACTA (stack Apple) para lockscreen macOS (pedido también en móvil) */
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+      font-size: clamp(4.6rem, 21vw, 6rem);
+      font-weight: 200;
+      letter-spacing: -0.075em;
+      line-height: 0.92;
+      color: rgba(255,255,255,0.92);
+      text-shadow: 0 2px 24px rgba(0,0,0,0.4);
+      margin-bottom: 0.2em;
+    }
+    .iphone-lock .date-ios {
+      /* Tipografía EXACTA (stack Apple) para lockscreen macOS (pedido también en móvil) */
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+      font-size: clamp(1rem, 4vw, 1.25rem);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      line-height: 1.15;
+      color: rgba(255,255,255,0.95);
+      text-shadow: 0 1px 12px rgba(0,0,0,0.3);
+      margin-bottom: 28vh;
+    }
+    @keyframes iosUnlock {
+      0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+      55% { opacity: 1; transform: scale(1.03); filter: blur(0px); }
+      100% { opacity: 0; transform: scale(1.05); filter: blur(6px); }
+    }
+    .iphone-lock.unlocked { pointer-events: none; animation: iosUnlock 650ms cubic-bezier(.2,.85,.2,1) forwards; }
+
+    /* ============================================
+       PANTALLA REDES MÓVIL — Columna + avatar arriba
+       ============================================ */
+    .social-screen-mobile {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: clamp(1.5rem, 5vh, 3rem) 1.25rem 1.5rem;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      overflow-y: auto;
+    }
+    .social-screen-mobile.visible {
+      display: flex;
+      opacity: 1;
+    }
+    /* ===== PON AQUÍ LA RUTA DE TU IMAGEN PARA LA PÁGINA DE REDES (MÓVIL) ===== */
+    .social-screen-mobile .social-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 1.25rem;
+      background: #222;
+    }
+    .social-list-mobile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
+      max-width: 300px;
+    }
+    .social-screen-mobile .social-row {
+      padding: 12px 18px;
+      font-size: 1rem;
+    }
+    .social-screen-mobile .social-row svg { width: 24px; height: 24px; }
+
+    /* Animación de apagado para pantallas de redes (reutiliza el mismo estilo de blur/fade) */
+    @keyframes screenOff {
+      0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+      55% { opacity: 1; transform: scale(1.02); filter: blur(0px); }
+      100% { opacity: 0; transform: scale(1.04); filter: blur(6px); }
+    }
+    .screen-off {
+      animation: screenOff 650ms cubic-bezier(.2,.85,.2,1) forwards;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true">
+    <defs>
+      <linearGradient id="ig-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#f9ce34"/>
+        <stop offset="50%" style="stop-color:#ee2a7b"/>
+        <stop offset="100%" style="stop-color:#6228d7"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- ========== VISTA ESCRITORIO / TABLET ========== -->
+  <div class="view-desktop">
+    <div class="mac-lock" id="macLock">
+      <div class="top-info">
+        <div class="date" id="macDate"></div>
+        <div class="clock" id="macClock">21:05</div>
+      </div>
+      <div class="center-block">
+        <!-- ===== PON AQUÍ LA RUTA DE TU IMAGEN DE PERFIL ===== -->
+        <img class="avatar" src="img/foto.jpg" alt="Mxthsei">
+        <div class="user-name">Mxthsei</div>
+        <div class="password-wrap">
+          <input type="password" class="password-input" id="macPassword" placeholder="Enter Password" maxlength="4" autocomplete="off" inputmode="numeric">
+          <div class="password-hint">Contraseña: 2026</div>
+        </div>
+      </div>
+    </div>
+    <div class="social-screen" id="socialScreen">
+      <button class="power-btn" id="powerPc" aria-label="Apagar">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3v7"/>
+          <path d="M7.5 5.75a6.5 6.5 0 1 0 9 0"/>
+        </svg>
+      </button>
+      <!-- ===== PON AQUÍ LA RUTA DE TU IMAGEN PARA LA PÁGINA DE REDES ===== -->
+      <img class="social-avatar" src="img/foto.jpg" alt="">
+      <div class="social-list">
+        <a class="social-row instagram" href="https://www.instagram.com/oliveri.66" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          <span>Instagram</span>
+        </a>
+        <a class="social-row discord" href="https://discord.gg/FJnCyMn3" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <span>Discord</span>
+        </a>
+        <a class="social-row youtube" href="https://www.youtube.com/@Mxthsei" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          <span>YouTube</span>
+        </a>
+        <a class="social-row tiktok" href="https://www.tiktok.com/@oliverivzz?lang=es" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+          <span>TikTok</span>
+        </a>
+        <a class="social-row spotify" href="https://open.spotify.com/user/o7ggpn9u0g9u1orvt9gj53fat" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+          <span>Spotify</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== VISTA MÓVIL (iPhone, sin slide) ========== -->
+  <div class="view-mobile">
+    <div class="iphone-lock" id="iphoneLock">
+      <div class="clock-ios" id="iosClock">21:05</div>
+      <div class="date-ios" id="iosDate"></div>
+    </div>
+    <div class="social-screen-mobile" id="socialScreenMobile">
+      <!-- ===== PON AQUÍ LA RUTA DE TU IMAGEN PARA LA PÁGINA DE REDES (MÓVIL) ===== -->
+      <img class="social-avatar" src="img/foto.jpg" alt="">
+      <div class="social-list-mobile">
+        <a class="social-row instagram" href="https://www.instagram.com/oliveri.66" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          <span>Instagram</span>
+        </a>
+        <a class="social-row discord" href="https://discord.gg/FJnCyMn3" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <span>Discord</span>
+        </a>
+        <a class="social-row youtube" href="https://www.youtube.com/@Mxthsei" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          <span>YouTube</span>
+        </a>
+        <a class="social-row tiktok" href="https://www.tiktok.com/@oliverivzz?lang=es" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+          <span>TikTok</span>
+        </a>
+        <a class="social-row spotify" href="https://open.spotify.com/user/o7ggpn9u0g9u1orvt9gj53fat" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+          <span>Spotify</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== CONFIGURACIÓN =====
+    const MAC_PASSWORD = '2026';
+    const MOBILE_BREAKPOINT = 768;
+    // ===== TIEMPOS DE APAGADO (en milisegundos) =====
+    // Cambia estos valores si quieres otro tiempo:
+    const tiempoApagadoPc = 3000;      // <-- tiempo de apagado en PC (3 segundos)
+    const tiempoApagadoMobile = 3000;  // <-- tiempo de apagado en móvil (3 segundos)
+
+    // ===== DETECCIÓN DE DISPOSITIVO =====
+    function isMobile() {
+      return window.innerWidth < MOBILE_BREAKPOINT || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    }
+    function applyView() {
+      document.body.classList.remove('is-desktop', 'is-mobile');
+      document.body.classList.add(isMobile() ? 'is-mobile' : 'is-desktop');
+    }
+    window.addEventListener('resize', applyView);
+    applyView();
+
+    // ===== FECHA EN ESPAÑOL =====
+    const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+    function getDateText() {
+      const d = new Date();
+      return DIAS[d.getDay()] + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()];
+    }
+
+    // ===== RELOJ MAC: solo hora:minuto (21:05), sin segundos =====
+    function updateMacClock() {
+      const el = document.getElementById('macClock');
+      if (!el) return;
+      const d = new Date();
+      const h = String(d.getHours()).padStart(2, '0');
+      const m = String(d.getMinutes()).padStart(2, '0');
+      el.textContent = h + ':' + m;
+    }
+    function updateMacDate() {
+      const el = document.getElementById('macDate');
+      if (el) el.textContent = getDateText();
+    }
+    setInterval(updateMacClock, 1000);
+    updateMacClock();
+    updateMacDate();
+
+    // ===== CONTRASEÑA MAC =====
+    var macLock = document.getElementById('macLock');
+    var macPassword = document.getElementById('macPassword');
+    var socialScreen = document.getElementById('socialScreen');
+    if (macPassword) {
+      // IMPORTANTE: solo desbloquea al presionar Enter (no automático al escribir)
+      macPassword.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && this.value === MAC_PASSWORD) {
+          macLock.classList.add('unlocked');
+          setTimeout(function() { socialScreen.classList.add('visible'); }, 500);
+        }
+      });
+    }
+
+    // ===== RELOJ iOS =====
+    function updateIosClock() {
+      var el = document.getElementById('iosClock');
+      if (!el) return;
+      var d = new Date();
+      el.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    function updateIosDate() {
+      var el = document.getElementById('iosDate');
+      if (el) el.textContent = getDateText();
+    }
+    setInterval(updateIosClock, 1000);
+    updateIosClock();
+    updateIosDate();
+
+    // ===== MÓVIL: desbloqueo tocando cualquier parte (sin botón) =====
+    var iphoneLock = document.getElementById('iphoneLock');
+    var socialMobile = document.getElementById('socialScreenMobile');
+    if (iphoneLock) {
+      function unlockMobile() {
+        if (iphoneLock.classList.contains('unlocked')) return;
+        iphoneLock.classList.add('unlocked');
+        setTimeout(function() { socialMobile.classList.add('visible'); }, 420);
+      }
+      iphoneLock.addEventListener('click', unlockMobile);
+      iphoneLock.addEventListener('touchend', function(e) { e.preventDefault(); unlockMobile(); }, { passive: false });
+    }
+
+    // ===== APAGADO EN PC DESDE LA PÁGINA DE REDES (botón de apagado) =====
+    var powerPc = document.getElementById('powerPc');
+    if (powerPc && socialScreen && macLock) {
+      powerPc.addEventListener('click', function () {
+        // Efecto de apagado sobre la pantalla de redes
+        socialScreen.classList.add('screen-off');
+        setTimeout(function () {
+          // Volver al lock screen de PC
+          socialScreen.classList.remove('visible', 'screen-off');
+          macLock.classList.remove('unlocked');
+        }, tiempoApagadoPc);
+      });
+    }
+
+    // ===== APAGADO EN MÓVIL DESDE LA PÁGINA DE REDES (doble click / doble tap) =====
+    if (socialMobile && iphoneLock) {
+      function apagarMobile() {
+        // Efecto de apagado sobre la pantalla de redes móvil
+        socialMobile.classList.add('screen-off');
+        setTimeout(function () {
+          socialMobile.classList.remove('visible', 'screen-off');
+          iphoneLock.classList.remove('unlocked');
+        }, tiempoApagadoMobile);
+      }
+
+      // Doble click con ratón
+      socialMobile.addEventListener('dblclick', apagarMobile);
+
+      // Doble tap sencillo en pantallas táctiles
+      var lastTapTime = 0;
+      socialMobile.addEventListener('touchend', function (e) {
+        var now = Date.now();
+        if (now - lastTapTime < 300) {
+          e.preventDefault();
+          apagarMobile();
+        }
+        lastTapTime = now;
+      }, { passive: false });
+    }
+  </script>
+</body>
+</html>
